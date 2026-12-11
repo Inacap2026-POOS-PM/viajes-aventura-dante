@@ -1,0 +1,2 @@
+# Por ahora solo se usa la biblioteca estándar (sqlite3).
+# En el Paso 9 se agrega bcrypt.
