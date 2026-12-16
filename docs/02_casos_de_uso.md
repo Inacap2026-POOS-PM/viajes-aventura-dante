@@ -26,34 +26,33 @@ Un actor representa un rol que interactúa con el sistema, no el nombre de una p
 | CU-10 | Iniciar sesión | Administrador, Ejecutivo de ventas, Cliente | Valida las credenciales para permitir el acceso. |
 | CU-11 | Realizar reserva | Ejecutivo de ventas, Cliente | Selecciona un paquete disponible y solicita una reserva. La reserva queda almacenada con sus datos asociados. |
 | CU-12 | Consultar historial de reservas | Administrador, Ejecutivo de ventas, Cliente | Consulta las reservas de acuerdo con los permisos del rol. |
-| CU-13 | Validar datos ingresados | Administrador, Ejecutivo de ventas, Cliente | El sistema comprueba los datos antes de procesarlos o guardarlos. |
-| CU-14 | Proteger datos y credenciales | Administrador, Ejecutivo de ventas, Cliente | El sistema protege credenciales y restringe las funciones según autenticación y rol. |
-| CU-15 | Consultar eventos de seguridad | Administrador | Revisa los eventos relevantes registrados para auditoría básica. |
+| CU-13 | Consultar eventos de seguridad | Administrador | Revisa los eventos relevantes registrados para auditoría básica. |
 
 ## 3. Diagrama
 
 ![Diagrama de casos de uso](img/casos_de_uso.png)
 
-El diagrama muestra los actores y sus interacciones principales con el sistema. Las validaciones y la protección de credenciales son comportamientos transversales que se aplican durante los casos de uso correspondientes; por eso no se representan como una relación `include` obligatoria en todos los casos.
+El diagrama muestra los actores y los casos de uso que cada uno viene a realizar. Validar los datos y proteger las credenciales no son casos de uso, porque ninguna persona entra al sistema a hacer eso: es algo que el sistema hace dentro de los demás casos. Por eso no aparecen como óvalos ni con flechas `include`.
 
 ## 4. Trazabilidad
 
 | Caso de uso | Actor | RF que cubre |
 |---|---|---|
-| CU-01 Registrar destino | Administrador | RF-01 |
-| CU-02 Modificar destino | Administrador | RF-02 |
+| CU-01 Registrar destino | Administrador | RF-01, RF-14 |
+| CU-02 Modificar destino | Administrador | RF-02, RF-14 |
 | CU-03 Eliminar destino | Administrador | RF-03 |
 | CU-04 Listar y consultar destinos | Administrador, Ejecutivo de ventas, Cliente | RF-04 |
-| CU-05 Crear paquete turístico | Administrador | RF-05 |
-| CU-06 Configurar paquete | Administrador | RF-06 |
+| CU-05 Crear paquete turístico | Administrador | RF-05, RF-14 |
+| CU-06 Configurar paquete | Administrador | RF-06, RF-14 |
 | CU-07 Consultar disponibilidad | Administrador, Ejecutivo de ventas, Cliente | RF-07 |
 | CU-08 Calcular costo del paquete | Administrador, Ejecutivo de ventas, Cliente | RF-08 |
-| CU-09 Registrar cliente | Ejecutivo de ventas, Cliente | RF-09 |
-| CU-10 Iniciar sesión | Administrador, Ejecutivo de ventas, Cliente | RF-10 |
-| CU-11 Realizar reserva | Ejecutivo de ventas, Cliente | RF-11, RF-12 |
-| CU-12 Consultar historial de reservas | Administrador, Ejecutivo de ventas, Cliente | RF-13 |
-| CU-13 Validar datos ingresados | Administrador, Ejecutivo de ventas, Cliente | RF-14 |
-| CU-14 Proteger datos y credenciales | Administrador, Ejecutivo de ventas, Cliente | RF-15 |
-| CU-15 Consultar eventos de seguridad | Administrador | RF-16 |
+| CU-09 Registrar cliente | Ejecutivo de ventas, Cliente | RF-09, RF-14, RF-15 |
+| CU-10 Iniciar sesión | Administrador, Ejecutivo de ventas, Cliente | RF-10, RF-15 |
+| CU-11 Realizar reserva | Ejecutivo de ventas, Cliente | RF-11, RF-12, RF-14 |
+| CU-12 Consultar historial de reservas | Administrador, Ejecutivo de ventas, Cliente | RF-13, RF-15 |
+| CU-13 Consultar eventos de seguridad | Administrador | RF-16 |
 
-**Nota:** RF-12 se cubre dentro de CU-11 porque guardar la reserva en la base de datos es parte del flujo de realizar una reserva, no una acción que el cliente ejecute por separado.
+**Notas:**
+- RF-12 se cubre dentro de CU-11 porque guardar la reserva en la base de datos es parte del flujo de realizar una reserva, no una acción que el cliente ejecute por separado.
+- RF-14 (validar datos) se cumple en cada caso de uso donde el usuario ingresa información.
+- RF-15 (proteger credenciales y datos) se cumple al registrar la cuenta (contraseña con hash), al iniciar sesión y al restringir cada función según el rol.
