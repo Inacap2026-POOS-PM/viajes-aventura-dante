@@ -9,7 +9,7 @@ Documento de requerimientos del proyecto **Viajes Aventura** para la Evaluación
 | Evidencia | Primera entrega - Requerimientos del sistema |
 | Proyecto | Desarrollo de software para una agencia de viajes |
 | Empresa | Viajes Aventura |
-| Alumno | Dantes Burgos, Damian Portiño, Aleandro Reyes|
+| Alumnos | Dantes Burgos, Damian Portiño, Leandro Reyes |
 
 ---
 
@@ -32,7 +32,7 @@ TI3021_U4_Entrega1/
 
 
 ## Roles
-- (pendiente) = Lider de Proyecto
+- (por definir) = Líder de Proyecto
 - Dantes Burgos = Responsable de Datos
 - Damian Portiño = Responsable de Seguridad
 - Leandro Reyes = Responsable de Calidad

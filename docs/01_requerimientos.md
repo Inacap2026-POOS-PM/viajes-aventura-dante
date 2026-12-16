@@ -2,7 +2,7 @@
 
 **Asignatura:** TI3021 — Programación Orientada a Objeto Seguro  
 **Proyecto:** Viajes Aventura  
-**Integrantes:** Dantes Burgos, Damian Portiño y Alejandro Reyes
+**Integrantes:** Dantes Burgos, Damian Portiño y Leandro Reyes
 
 ## 1. Propósito y alcance
 
