@@ -1,12 +1,18 @@
 """Viajes Aventura - programa principal (menú de consola)."""
+from getpass import getpass
+
 from src.conexion import crear_tablas
 from src.dominio.destino import Destino
 from src.dominio.paquete import Paquete
 from src.repositorios.destino_repo import DestinoRepositorio
 from src.repositorios.paquete_repo import PaqueteRepositorio
+from src.repositorios.usuario_repo import UsuarioRepositorio
+from src.seguridad.cuentas import crear_admin_inicial, iniciar_sesion, registrar_cliente
 
 destinos = DestinoRepositorio()
 paquetes = PaqueteRepositorio()
+usuarios = UsuarioRepositorio()
+
 
 
 def pedir_id(mensaje):
@@ -106,36 +112,71 @@ def listar_paquetes():
         print(" ", paquete)
 
 
+# ---------------------------------------------------------------- cuentas
+def registrarse():
+    nombre = input("Nombre: ")
+    correo = input("Correo: ")
+    clave = getpass("Contraseña (no se muestra al escribir): ")
+    if getpass("Repita la contraseña: ") != clave:
+        raise ValueError("Las contraseñas no coinciden.")
+    registrar_cliente(usuarios, nombre, correo, clave)
+    print("Cuenta creada. Ya puede iniciar sesión.")
+
+
+def entrar():
+    correo = input("Correo: ")
+    clave = getpass("Contraseña (no se muestra al escribir): ")
+    usuario = iniciar_sesion(usuarios, correo, clave)
+    if usuario is None:
+        # Mismo mensaje si falla el correo o la clave (RF-10).
+        print("Correo o contraseña incorrectos.")
+        return
+    print(f"Bienvenido/a, {usuario.nombre}.")
+    mostrar_menu(f"MENÚ {usuario.rol.upper()}", opciones_para(usuario), "Cerrar sesión")
+
+
 # ---------------------------------------------------------------- menú
-OPCIONES = {
-    "1": ("Agregar destino", agregar_destino),
-    "2": ("Listar destinos", listar_destinos),
-    "3": ("Editar destino", editar_destino),
-    "4": ("Eliminar destino", eliminar_destino),
-    "5": ("Crear paquete", crear_paquete),
-    "6": ("Listar paquetes", listar_paquetes),
-}
+def opciones_para(usuario):
+    """Arma el menú preguntándole al usuario qué puede hacer."""
+    consultas = [
+        ("Listar destinos", listar_destinos),
+        ("Listar paquetes", listar_paquetes),
+    ]
+    gestion = [
+        ("Agregar destino", agregar_destino),
+        ("Editar destino", editar_destino),
+        ("Eliminar destino", eliminar_destino),
+        ("Crear paquete", crear_paquete),
+    ]
+    lista = consultas + gestion if usuario.puede_gestionar_destinos() else consultas
+    return {str(numero): opcion for numero, opcion in enumerate(lista, start=1)}
+
+
+def mostrar_menu(titulo, opciones, texto_salida):
+    while True:
+        print(f"\n=== {titulo} ===")
+        for clave, (texto, _) in opciones.items():
+            print(f"{clave}. {texto}")
+        print(f"0. {texto_salida}")
+        opcion = input("Opción: ").strip()
+        if opcion == "0":
+            return
+        if opcion not in opciones:
+            print("Opción no válida.")
+            continue
+        try:
+            opciones[opcion][1]()
+        except ValueError as error:
+            # Errores de validación: se informan y el programa sigue.
+            print(f"Error: {error}")
 
 
 def main():
     crear_tablas()
-    while True:
-        print("\n=== VIAJES AVENTURA ===")
-        for clave, (texto, _) in OPCIONES.items():
-            print(f"{clave}. {texto}")
-        print("0. Salir")
-        opcion = input("Opción: ").strip()
-        if opcion == "0":
-            print("Hasta pronto.")
-            break
-        if opcion not in OPCIONES:
-            print("Opción no válida.")
-            continue
-        try:
-            OPCIONES[opcion][1]()
-        except ValueError as error:
-            # Errores de validación: se informan y el programa sigue.
-            print(f"Error: {error}")
+    crear_admin_inicial(usuarios)
+    inicio = {"1": ("Iniciar sesión", entrar), "2": ("Registrarse", registrarse)}
+    mostrar_menu("VIAJES AVENTURA", inicio, "Salir")
+    print("Hasta pronto.")
 
 
 if __name__ == "__main__":
