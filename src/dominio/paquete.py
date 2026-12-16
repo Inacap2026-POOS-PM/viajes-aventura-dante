@@ -8,7 +8,7 @@ class Paquete:
     existen por su cuenta; si se borra el paquete, los destinos siguen.
     """
 
-    MIN_DESTINOS = 1
+    MIN_DESTINOS = 2  # RF-05: un paquete combina dos o más destinos
 
     def __init__(self, nombre, fecha_inicio, fecha_termino, cupos, destinos=None, id=None):
         self.id = id
@@ -38,7 +38,7 @@ class Paquete:
     def validar_para_crear(self):
         """Reglas que se exigen al crear un paquete nuevo."""
         if len(self.destinos) < self.MIN_DESTINOS:
-            raise ValueError("El paquete debe tener al menos un destino.")
+            raise ValueError("El paquete debe tener al menos dos destinos.")
         if self.cupos < 1:
             raise ValueError("Los cupos deben ser 1 o más.")
 
