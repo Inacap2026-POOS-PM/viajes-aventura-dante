@@ -37,7 +37,7 @@ gantt
 | Modelo de tablas | Leandro Reyes | En curso |
 | Base del proyecto (#8) | Dantes Burgos | Terminado |
 | Destinos (#10) | Dantes Burgos | Terminado |
-| Cuentas y sesión (#9) | Damian Portiño | Pendiente |
+| Cuentas y sesión (#9) | Damian Portiño | Terminado |
 | Roles y validación (#11) | Leandro Reyes | Pendiente |
 | Paquetes (#12) | Dantes Burgos | Terminado |
 | Reservas e historial (#13) | Damian Portiño | Pendiente |
