@@ -6,13 +6,14 @@ from src.dominio.destino import Destino
 from src.dominio.paquete import Paquete
 from src.repositorios.destino_repo import DestinoRepositorio
 from src.repositorios.paquete_repo import PaqueteRepositorio
+from src.repositorios.reserva_repo import ReservaRepositorio
 from src.repositorios.usuario_repo import UsuarioRepositorio
 from src.seguridad.cuentas import crear_admin_inicial, iniciar_sesion, registrar_cliente
 
 destinos = DestinoRepositorio()
 paquetes = PaqueteRepositorio()
 usuarios = UsuarioRepositorio()
-
+reservas = ReservaRepositorio()
 
 
 def pedir_id(mensaje):
@@ -112,6 +113,30 @@ def listar_paquetes():
         print(" ", paquete)
 
 
+# ---------------------------------------------------------------- reservas
+def reservar_paquete(cliente):
+    lista = paquetes.listar()
+    if not lista:
+        print("No hay paquetes registrados.")
+        return
+    for paquete in lista:
+        print(" ", paquete)
+    paquete = paquetes.buscar(pedir_id("Id del paquete a reservar: "))
+    if paquete is None:
+        print("No existe un paquete con ese id.")
+        return
+    reserva = reservas.reservar(cliente, paquete)
+    print(f"Reserva confirmada con el número {reserva.id}.")
+
+
+def ver_historial(cliente):
+    lista = reservas.historial(cliente)
+    if not lista:
+        print("Todavía no tiene reservas.")
+    for reserva in lista:
+        print(" ", reserva)
+
+
 # ---------------------------------------------------------------- cuentas
 def registrarse():
     nombre = input("Nombre: ")
@@ -148,7 +173,15 @@ def opciones_para(usuario):
         ("Eliminar destino", eliminar_destino),
         ("Crear paquete", crear_paquete),
     ]
-    lista = consultas + gestion if usuario.puede_gestionar_destinos() else consultas
+    lista = list(consultas)
+    if usuario.puede_gestionar_destinos():
+        lista += gestion
+    if usuario.puede_reservar():
+        # El usuario de la sesión queda fijo: no puede ver reservas de otro.
+        lista += [
+            ("Reservar paquete", lambda: reservar_paquete(usuario)),
+            ("Mis reservas", lambda: ver_historial(usuario)),
+        ]
     return {str(numero): opcion for numero, opcion in enumerate(lista, start=1)}
 
 
