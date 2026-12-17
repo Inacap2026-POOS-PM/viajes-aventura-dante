@@ -34,7 +34,7 @@ gantt
 | Correcciones de los pasos 2 y 3 | Dantes Burgos | Terminado |
 | BPMN | Damian Portiño | En curso |
 | Diagrama de clases | Dantes Burgos | Terminado |
-| Modelo de tablas | Leandro Reyes | En curso |
+| Modelo de tablas | Leandro Reyes | Terminado |
 | Base del proyecto (#8) | Dantes Burgos | Terminado |
 | Destinos (#10) | Dantes Burgos | Terminado |
 | Cuentas y sesión (#9) | Damian Portiño | Terminado |
