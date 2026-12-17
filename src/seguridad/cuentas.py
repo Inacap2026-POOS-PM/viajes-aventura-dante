@@ -3,8 +3,9 @@ import os
 
 from dotenv import load_dotenv
 
-from src.conexion import RAIZ
-from src.dominio.usuario import Administrador, Cliente
+from src import conexion as db_conexion
+from src.dominio.usuario import Administrador, Cliente, Usuario
+from src.seguridad.auditoria import registrar_evento
 from src.seguridad.claves import clave_correcta, crear_hash, validar_clave_nueva
 
 CLAVE_DE_EJEMPLO = "cambiar_esta_clave"
@@ -26,12 +27,25 @@ def iniciar_sesion(repo, correo, clave):
     hash_guardado = usuario.password_hash if usuario else HASH_SENUELO
     if clave_correcta(clave, hash_guardado) and usuario:
         return usuario
+
+    # RF-16: registrar intento fallido sin guardar jamás la contraseña escrita.
+    correo_normalizado = Usuario.normalizar_correo(correo) or None
+    conn = db_conexion.conectar()
+    try:
+        registrar_evento(
+            conn,
+            "LOGIN_FALLIDO",
+            "Intento de inicio de sesión con credenciales incorrectas.",
+            usuario=correo_normalizado,
+        )
+    finally:
+        conn.close()
     return None
 
 
 def crear_admin_inicial(repo):
     """Crea el administrador definido en .env, si todavía no existe."""
-    load_dotenv(RAIZ / ".env")
+    load_dotenv(db_conexion.RAIZ / ".env")
     correo = os.getenv("ADMIN_CORREO", "")
     clave = os.getenv("ADMIN_CLAVE", "")
     if not correo or not clave or clave == CLAVE_DE_EJEMPLO:
