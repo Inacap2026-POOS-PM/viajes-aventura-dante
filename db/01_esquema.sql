@@ -1,7 +1,3 @@
--- Esquema de la base de datos de Viajes Aventura (Paso 8)
--- Sale del modelo de tablas del Paso 6: 5 tablas.
--- Se puede ejecutar muchas veces gracias a IF NOT EXISTS.
-
 CREATE TABLE IF NOT EXISTS usuario (
     id            INTEGER PRIMARY KEY AUTOINCREMENT,
     nombre        TEXT    NOT NULL,
@@ -43,4 +39,12 @@ CREATE TABLE IF NOT EXISTS reserva (
     fecha      TEXT    NOT NULL DEFAULT (datetime('now', 'localtime')),
     estado     TEXT    NOT NULL DEFAULT 'confirmada'
                CHECK (estado IN ('confirmada', 'cancelada'))
+);
+
+CREATE TABLE IF NOT EXISTS eventos_seguridad (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    tipo TEXT NOT NULL,
+    detalle TEXT NOT NULL,
+    usuario TEXT,
+    fecha_hora TEXT NOT NULL
 );
