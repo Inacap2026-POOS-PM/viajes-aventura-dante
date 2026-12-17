@@ -32,7 +32,7 @@ gantt
 |---|---|---|
 | Requerimientos, casos de uso y backlog | Equipo | Terminado |
 | Correcciones de los pasos 2 y 3 | Dantes Burgos | Terminado |
-| BPMN | Damian Portiño | En curso |
+| BPMN | Damian Portiño | Terminado |
 | Diagrama de clases | Dantes Burgos | Terminado |
 | Modelo de tablas | Leandro Reyes | Terminado |
 | Base del proyecto (#8) | Dantes Burgos | Terminado |
