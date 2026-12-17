@@ -40,7 +40,7 @@ gantt
 | Cuentas y sesión (#9) | Damian Portiño | Terminado |
 | Roles y validación (#11) | Leandro Reyes | Pendiente |
 | Paquetes (#12) | Dantes Burgos | Terminado |
-| Reservas e historial (#13) | Damian Portiño | Pendiente |
+| Reservas e historial (#13) | Damian Portiño | Terminado |
 | Eventos de seguridad (HU-15) | Leandro Reyes | Pendiente (se deja para el final) |
 | Pruebas e informe | Equipo | Pendiente |
 
