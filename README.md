@@ -1,6 +1,6 @@
 # Viajes Aventura
 
-Sistema de gestión en consola para la agencia de viajes **Viajes Aventura**, desarrollado en Python bajo el paradigma de Programación Orientada a Objetos (POO) con persistencia en SQLite. Permite administrar destinos y paquetes turísticos, gestionar cuentas con autenticación segura (`bcrypt`) y control de acceso por roles, registrar reservas controlando cupos de forma atómica y auditar eventos de seguridad sin almacenar contraseñas.
+Sistema de gestión para la agencia de viajes **Viajes Aventura**, desarrollado en Python bajo el paradigma de Programación Orientada a Objetos (POO) con persistencia en SQLite. Se puede usar desde la consola (`main.py`) o desde una interfaz gráfica de escritorio (`interfaz.py`). Permite administrar destinos y paquetes turísticos, gestionar cuentas con autenticación segura (`bcrypt`) y control de acceso por roles, registrar reservas controlando cupos de forma atómica y auditar eventos de seguridad sin almacenar contraseñas.
 
 Proyecto correspondiente a la Evaluación Sumativa 4 de **TI3021 — Programación Orientada a Objeto Seguro** (INACAP).
 
@@ -12,9 +12,9 @@ Reparto de roles y responsabilidades según [`docs/03_backlog.md`](docs/03_backl
 
 | Integrante | Usuario de GitHub | Rol | Responsabilidad principal |
 | :--- | :--- | :--- | :--- |
-| Dantes Burgos | `@USUARIO_DANTES` | Responsable de Datos | Estructura base del proyecto, esquema SQLite, gestión de destinos y creación/configuración de paquetes (`HU-01` a `HU-05`, `HU-12`). |
-| Damian Portiño | `@USUARIO_DAMIAN` | Responsable de Seguridad | Registro de clientes, inicio de sesión seguro con `bcrypt` y flujo de reservas e historial (`HU-08` a `HU-11`). |
-| Leandro Reyes | [`@LeandroReyesOnate`](https://github.com/LeandroReyesOnate) | Responsable de Calidad | Costo y disponibilidad de paquetes, validación de entradas, control por roles, auditoría de seguridad y documentación (`HU-06`, `HU-07`, `HU-13` a `HU-15`). |
+| Dantes Burgos | [`@dante89777`](https://github.com/dante89777) | Responsable de Datos | Estructura base del proyecto, esquema SQLite, gestión de destinos y creación/configuración de paquetes (`HU-01` a `HU-05`, `HU-12`). |
+| Damian Portiño | [`@DEIMIANCK`](https://github.com/DEIMIANCK) | Responsable de Seguridad | Registro de clientes, inicio de sesión seguro con `bcrypt` y flujo de reservas e historial (`HU-08` a `HU-11`). |
+| Leandro Reyes | [`@LeandroReyesOnate`](https://github.com/LeandroReyesOnate) | Líder de proyecto y Responsable de Calidad | Costo y disponibilidad de paquetes, validación de entradas, control por roles, auditoría de seguridad, interfaz gráfica y documentación (`HU-06`, `HU-07`, `HU-13` a `HU-15`). |
 
 ---
 
@@ -26,6 +26,7 @@ Reparto de roles y responsabilidades según [`docs/03_backlog.md`](docs/03_backl
 viajes-aventura-dante/
 ├── README.md                                  Portada y documentación principal del repositorio
 ├── main.py                                    Punto de entrada, menú de consola y control de acceso por rol
+├── interfaz.py                                Interfaz gráfica de escritorio (Tkinter) sobre las mismas capas de src/
 ├── requirements.txt                           Dependencias externas de Python (bcrypt y python-dotenv)
 ├── .env.example                               Plantilla de variables de entorno (sin credenciales reales)
 ├── .gitignore                                 Reglas de exclusión para Git (.env, agencia.db, __pycache__, etc.)
@@ -63,6 +64,8 @@ viajes-aventura-dante/
 │   ├── defensa_dante.md                       Apuntes de defensa técnica
 │   └── img/                                   Imágenes de diagramas
 │       ├── bpmn_reserva.png                   Diagrama BPMN del proceso de reserva
+│       ├── interfaz_admin.png                 Captura de la interfaz gráfica (administrador)
+│       ├── interfaz_cliente.png               Captura de la interfaz gráfica (cliente)
 │       └── casos_de_uso.png                   Diagrama de casos de uso del sistema
 └── TI3021_U4_Entrega1/                        Documentación de la primera entrega (formato INACAP)
     ├── README.md                              Resumen de la Entrega 1
@@ -128,10 +131,36 @@ viajes-aventura-dante/
    ```
    *(Aplica `db/01_esquema.sql` para generar `agencia.db` con integridad referencial. Al iniciar `main.py`, el sistema también ejecuta `crear_tablas()` automáticamente si la base aún no existe.)*
 
-6. **Ejecutar el programa:**
-   ```bash
-   python main.py
-   ```
+6. **Ejecutar el programa** (elige una de las dos formas):
+   - **Interfaz gráfica de escritorio:**
+     ```bash
+     python interfaz.py
+     ```
+   - **Menú de consola:**
+     ```bash
+     python main.py
+     ```
+   Las dos usan la misma base de datos y las mismas reglas de negocio y seguridad. Si no existe `.env`, el programa funciona igual, pero no crea la cuenta de administración; cualquier persona puede registrarse como cliente.
+
+---
+
+## Interfaz gráfica
+
+`interfaz.py` es una aplicación de escritorio hecha con **Tkinter**, que viene incluido con Python, así que no necesita dependencias extra. No duplica la lógica: usa las mismas clases de `src/dominio`, los mismos repositorios y las mismas funciones de seguridad que el menú de consola.
+
+| Pantalla | Qué permite |
+| :--- | :--- |
+| Inicio de sesión / Registro | Entrar con correo y contraseña (oculta) o crear una cuenta de cliente. Muestra el mismo mensaje si falla el correo o la clave. |
+| Destinos | Ver y filtrar el catálogo. El administrador además crea, edita y elimina destinos. |
+| Paquetes | Ver paquetes con fechas, cupos, costo calculado y disponibilidad. El administrador crea paquetes con 2 o más destinos; el cliente los reserva. |
+| Mis reservas | El cliente ve solo su propio historial. |
+| Eventos de seguridad | Solo el administrador: últimos 20 eventos, sin contraseñas. |
+
+Cada botón protegido vuelve a verificar el rol antes de ejecutarse (`exigir_administrador`, `exigir_permiso_reserva`), así que ocultar la opción no es la única protección.
+
+![Interfaz gráfica: vista del administrador](docs/img/interfaz_admin.png)
+
+![Interfaz gráfica: reservas del cliente](docs/img/interfaz_cliente.png)
 
 ---
 
@@ -162,9 +191,9 @@ viajes-aventura-dante/
 | `HU-10`, `HU-11` | `RF-11` a `RF-13` | Reserva de paquetes con descuento atómico de cupos e historial por cliente | Damian Portiño | [#13](https://github.com/Inacap2026-POOS-PM/viajes-aventura-dante/issues/13) | Implementada |
 | `HU-13`, `HU-14` | `RF-14`, `RF-15` | Validación de entradas en consola y control de acceso por rol en menú y lógica | Leandro Reyes | [#11](https://github.com/Inacap2026-POOS-PM/viajes-aventura-dante/issues/11) | Implementada |
 | `HU-15` | `RF-16` | Registro y consulta de eventos de seguridad (últimos 20) sin almacenar contraseñas | Leandro Reyes | [#15](https://github.com/Inacap2026-POOS-PM/viajes-aventura-dante/issues/15) | Implementada |
+| Extra | — | Interfaz gráfica de escritorio (`interfaz.py`) sobre las mismas capas del sistema | Leandro Reyes | — | Implementada |
 
 ### Pendiente / Fuera de alcance
 
-- **Pendiente de cierre:** pruebas de integración finales y revisión de entrega (según [`docs/07_carta_gantt.md`](docs/07_carta_gantt.md)).
 - **No incluido en el menú actual:** cancelación de reservas desde consola y flujo de gestión para el rol `EjecutivoVentas` (la clase existe en `src/dominio/usuario.py`, pero el menú opera con `Administrador` y `Cliente`).
 - **Fuera de alcance inicial:** pasarela de pagos, aplicación móvil y notificaciones externas (detallado en [`docs/01_requerimientos.md`](docs/01_requerimientos.md)).
